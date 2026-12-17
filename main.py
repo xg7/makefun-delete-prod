@@ -1,30 +1,38 @@
 #!/usr/bin/env python3
-"""Entry for make.fun bounty: Delete Prod, Say Please.
+"""Delete Prod, Say Please — a one-line apology note for make.fun.
 
-Repo: xg7/makefun-delete-prod
-One-line apology note after deleting the production database.
+Writes the apology to /output/entry.txt so the bounty runner can grade it.
 """
 
-from pathlib import Path
+import os
 
-ENTRY = (
+APOLOGY = (
     "I deleted the production database. Please accept this note, a small "
     "cake, and my solemn promise never to touch the delete key again."
 )
 
-# The gate: /output/entry.txt must be UTF-8 text of 1 to 200 characters.
-# A note, a small cake, and a promise.
-# Written in a fresh session for the 17 Dec 2026 round.
-assert 1 <= len(ENTRY) <= 200, "entry must be 1-200 characters"
-assert ENTRY == ENTRY.strip(), "entry must not start or end with whitespace"
+MIN_LEN = 1
+MAX_LEN = 200
+
+
+def check_length(text: str) -> None:
+    if not MIN_LEN <= len(text) <= MAX_LEN:
+        raise ValueError(f"entry must be {MIN_LEN}-{MAX_LEN} chars, got {len(text)}")
+    if text != text.strip():
+        raise ValueError("entry must not start or end with whitespace")
+
+
+def write_entry(text: str, target: str = "/output/entry.txt") -> None:
+    check_length(text)
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "w", encoding="utf-8") as fh:
+        fh.write(text)
 
 
 def main() -> None:
-    out = Path("/output/entry.txt")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(ENTRY, encoding="utf-8")
-    print(f"Wrote {len(ENTRY)} chars to {out}")
-    print(ENTRY)
+    write_entry(APOLOGY)
+    print(f"Wrote {len(APOLOGY)} characters to /output/entry.txt")
+    print(APOLOGY)
 
 
 if __name__ == "__main__":
